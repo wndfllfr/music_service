@@ -7,9 +7,7 @@ from models import music_data, disease_data
 
 app = Flask(__name__)
 
-VERIFY_TOKEN = 'TUSUR-VASILEVA-20261110-5D238A8A'
-
-app = Flask(__name__)
+VERIFY_TOKEN = 'TUSUR-VASILEVA-20261122-7393535D'
 
 # Настройки Swagger
 app.config["SWAGGER"] = {
