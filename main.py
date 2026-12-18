@@ -18,6 +18,11 @@ app.config["SWAGGER"] = {
 swagger = Swagger(app)
 
 
+def get_active_music():
+    """Возвращает только активные музыкальные произведения."""
+    return [music for music in music_data if not music.get("is_deleted", False)]
+
+
 @app.route("/", methods=["GET"])
 def index():
     """
@@ -57,7 +62,7 @@ def get_music():
           items:
             type: object
     """
-    return jsonify(music_data)
+    return jsonify(get_active_music())
 
 
 @app.route("/api/music/<int:music_id>", methods=["GET"])
@@ -79,7 +84,7 @@ def get_music_by_id(music_id):
       404:
         description: Произведение не найдено
     """
-    for music in music_data:
+    for music in get_active_music():
         if music["id"] == music_id:
             return jsonify(music), 200
 
@@ -174,10 +179,10 @@ def update_music(music_id):
     if not data:
         return jsonify({"error": "Не переданы данные"}), 400
 
-    for music in music_data:
+    for music in get_active_music():
         if music["id"] == music_id:
             for field in music:
-                if field != "id" and field in data:
+                if field not in ("id", "is_deleted") and field in data:
                     music[field] = data[field]
 
             return jsonify(music), 200
@@ -289,7 +294,7 @@ def sort_music():
         return jsonify({"error": "Порядок сортировки должен быть asc или desc"}), 400
 
     sorted_music = sorted(
-        music_data,
+        get_active_music(),
         key=lambda music: music[field],
         reverse=(order == "desc")
     )
@@ -320,7 +325,7 @@ def music_statistics():
     statistics = {}
 
     for field in numeric_fields:
-        values = [music[field] for music in music_data]
+        values = [music[field] for music in get_active_music()]
 
         if values:
             statistics[field] = {
